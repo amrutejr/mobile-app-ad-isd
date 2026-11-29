@@ -13,9 +13,10 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { useApp } from "../context/AppContext";
-import { fetchChats } from "../utils/chatApi";
+import { fetchChats, markChatAsRead } from "../utils/chatApi";
 import { notifyIncomingMessage } from "../utils/notifications";
 import ErrorBanner from "../components/ErrorBanner";
+import EmptyState from "../components/EmptyState";
 
 export default function ChatsScreen({ navigation }) {
   const { settings, settingsLoaded, updateSettings, lastOpenedChat, activeChatIdRef, appStateRef } =
@@ -23,6 +24,7 @@ export default function ChatsScreen({ navigation }) {
 
   const [chats, setChats] = useState([]);
   const [query, setQuery] = useState("");
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -88,13 +90,15 @@ export default function ChatsScreen({ navigation }) {
 
   const filteredChats = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return chats;
-    return chats.filter(
-      (c) =>
+    return chats.filter((c) => {
+      if (unreadOnly && !(c.unreadCount > 0)) return false;
+      if (!q) return true;
+      return (
         c.name.toLowerCase().includes(q) ||
         (c.lastMessage ?? "").toLowerCase().includes(q)
-    );
-  }, [chats, query]);
+      );
+    });
+  }, [chats, query, unreadOnly]);
 
   const openChat = (chat) => {
     navigation.navigate("ChatDetail", {
@@ -120,6 +124,25 @@ export default function ChatsScreen({ navigation }) {
             <Ionicons name="close-circle" size={18} color="#8c9ba5" />
           </Pressable>
         ) : null}
+      </View>
+
+      <View style={styles.filterRow}>
+        <Pressable
+          onPress={() => setUnreadOnly(false)}
+          style={[styles.chip, !unreadOnly && styles.chipActive]}
+        >
+          <Text style={[styles.chipText, !unreadOnly && styles.chipTextActive]}>
+            All ({chats.length})
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setUnreadOnly(true)}
+          style={[styles.chip, unreadOnly && styles.chipActive]}
+        >
+          <Text style={[styles.chipText, unreadOnly && styles.chipTextActive]}>
+            Unread ({chats.filter((c) => c.unreadCount > 0).length})
+          </Text>
+        </Pressable>
       </View>
 
       {lastOpenedChat ? (
@@ -161,13 +184,36 @@ export default function ChatsScreen({ navigation }) {
             />
           }
           ListEmptyComponent={
-            <View style={styles.center}>
-              <Text style={styles.emptyText}>No conversations match your search.</Text>
-            </View>
+            <EmptyState
+              icon="chatbubble-ellipses-outline"
+              title={unreadOnly ? "All caught up!" : "No conversations found"}
+              subtitle={
+                unreadOnly
+                  ? "You have no unread conversations right now."
+                  : "Try a different search term or pull down to refresh."
+              }
+              actionLabel={unreadOnly || query ? "Clear filters" : undefined}
+              onAction={() => {
+                setUnreadOnly(false);
+                setQuery("");
+              }}
+            />
           }
           renderItem={({ item }) => (
             <Pressable
               onPress={() => openChat(item)}
+              onLongPress={async () => {
+                if (item.unreadCount > 0) {
+                  await markChatAsRead({
+                    chatId: item.id,
+                    serverHost: settings.serverHost,
+                    demoMode: settings.demoMode,
+                  });
+                  setChats((prev) =>
+                    prev.map((c) => (c.id === item.id ? { ...c, unreadCount: 0 } : c))
+                  );
+                }
+              }}
               style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             >
               <View style={styles.avatar}>
@@ -221,6 +267,26 @@ const styles = StyleSheet.create({
     borderColor: "#e3e8eb",
   },
   searchInput: { flex: 1, fontSize: 15, color: "#13212b" },
+  filterRow: {
+    flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: 12,
+    marginBottom: 8,
+  },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#e3e8eb",
+  },
+  chipActive: {
+    backgroundColor: "#e8f2ff",
+    borderColor: "#1f7aec",
+  },
+  chipText: { fontSize: 12, fontWeight: "600", color: "#526370" },
+  chipTextActive: { color: "#1f7aec" },
   resumeBanner: {
     flexDirection: "row",
     alignItems: "center",
