@@ -8,7 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import * as Notifications from "expo-notifications";
 
-import { AppProvider } from "./context/AppContext";
+import { AppProvider, useApp } from "./context/AppContext";
 import ChatsScreen from "./screens/ChatsScreen";
 import ChatDetailScreen from "./screens/ChatDetailScreen";
 import MediaPreviewScreen from "./screens/MediaPreviewScreen";
@@ -63,50 +63,59 @@ function navigateFromNotification(response) {
   tryNavigate();
 }
 
-export default function App() {
+function AppNavigator() {
+  const { recordNotificationTap } = useApp();
   const lastNotificationResponse = Notifications.useLastNotificationResponse();
 
   useEffect(() => {
     if (lastNotificationResponse) {
+      recordNotificationTap();
       navigateFromNotification(lastNotificationResponse);
     }
-  }, [lastNotificationResponse]);
+  }, [lastNotificationResponse, recordNotificationTap]);
 
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      recordNotificationTap();
       navigateFromNotification(response);
     });
     return () => sub.remove();
-  }, []);
+  }, [recordNotificationTap]);
 
+  return (
+    <NavigationContainer ref={navigationRef}>
+      <StatusBar style="dark" />
+      <Stack.Navigator>
+        <Stack.Screen
+          name="HomeTabs"
+          component={HomeTabs}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="ChatDetail"
+          component={ChatDetailScreen}
+          options={({ route }) => ({
+            title: route.params?.name || "Chat",
+          })}
+        />
+        <Stack.Screen
+          name="MediaPreview"
+          component={MediaPreviewScreen}
+          options={{
+            title: "Preview Photo",
+            presentation: "modal",
+          }}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+export default function App() {
   return (
     <SafeAreaProvider>
       <AppProvider>
-        <NavigationContainer ref={navigationRef}>
-          <StatusBar style="dark" />
-          <Stack.Navigator>
-            <Stack.Screen
-              name="HomeTabs"
-              component={HomeTabs}
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen
-              name="ChatDetail"
-              component={ChatDetailScreen}
-              options={({ route }) => ({
-                title: route.params?.name || "Chat",
-              })}
-            />
-            <Stack.Screen
-              name="MediaPreview"
-              component={MediaPreviewScreen}
-              options={{
-                title: "Preview Photo",
-                presentation: "modal",
-              }}
-            />
-          </Stack.Navigator>
-        </NavigationContainer>
+        <AppNavigator />
       </AppProvider>
     </SafeAreaProvider>
   );
