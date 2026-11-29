@@ -29,6 +29,12 @@ npx expo start
 
 Scan the QR code with **Expo Go** on Android.
 
+## Running Unit Tests
+
+```bash
+npm test
+```
+
 ### Optional Local Chat Server
 
 ```bash
