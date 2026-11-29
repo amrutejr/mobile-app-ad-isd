@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { persistMediaFile } from "../utils/mediaStorage";
+import { formatFileSize, persistMediaFile } from "../utils/mediaStorage";
 
 export default function MediaPreviewScreen({ navigation, route }) {
   const { tempUri, chatId, name, avatar, source } = route.params;
@@ -33,6 +33,7 @@ export default function MediaPreviewScreen({ navigation, route }) {
           pendingMedia: {
             imageUri: persisted.persistedUri,
             temporaryUri: persisted.temporaryUri,
+            sizeLabel: formatFileSize(persisted.sizeBytes),
             caption: caption.trim(),
             nonce: Date.now(),
           },
