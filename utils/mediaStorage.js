@@ -28,5 +28,13 @@ export async function persistMediaFile(tempUri) {
     temporaryUri: tempUri,
     persistedUri: destFile.uri,
     filename,
+    sizeBytes: destFile.size ?? 0,
   };
+}
+
+export function formatFileSize(bytes = 0) {
+  if (!bytes || bytes <= 0) return "Unknown size";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
