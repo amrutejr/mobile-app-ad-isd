@@ -21,7 +21,15 @@ import {
 } from "../utils/notifications";
 
 export default function SettingsScreen() {
-  const { settings, updateSettings, setLastOpenedChat, activeChatIdRef, appStateRef } = useApp();
+  const {
+    settings,
+    updateSettings,
+    setLastOpenedChat,
+    activeChatIdRef,
+    appState,
+    appStateRef,
+    notificationTapCount,
+  } = useApp();
 
   const [serverHostInput, setServerHostInput] = useState(settings.serverHost);
   const [displayNameInput, setDisplayNameInput] = useState(settings.displayName);
@@ -167,8 +175,10 @@ export default function SettingsScreen() {
         </View>
       </View>
 
-      <Text style={styles.sectionTitle}>AsyncStorage Persistence</Text>
+      <Text style={styles.sectionTitle}>AsyncStorage & App Diagnostics</Text>
       <View style={styles.card}>
+        <Text style={styles.statLine}>AppState: {appState}</Text>
+        <Text style={styles.statLine}>Notification deep-links handled: {notificationTapCount}</Text>
         <Text style={styles.statLine}>Persisted keys: {stats.keyCount}</Text>
         <Text style={styles.statLine}>Saved unsent drafts: {stats.draftCount}</Text>
         <Text style={styles.statLine}>
