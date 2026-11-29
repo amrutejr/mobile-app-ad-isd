@@ -454,7 +454,30 @@ export default function ChatDetailScreen({ navigation, route }) {
               ? "Live WebSocket Connected"
               : "Reconnecting to Server..."}
         </Text>
+        <Text style={styles.msgCount}>{messages.length} msgs</Text>
       </View>
+
+      {messages.some((m) => m.status === "failed") ? (
+        <Pressable
+          onPress={() => {
+            messages
+              .filter((m) => m.status === "failed")
+              .forEach((failedMsg) =>
+                sendMessage({
+                  text: failedMsg.text,
+                  imageUri: failedMsg.imageUri,
+                  retryClientId: failedMsg.clientId,
+                })
+              );
+          }}
+          style={({ pressed }) => [styles.retryAllBanner, pressed && { opacity: 0.85 }]}
+        >
+          <Ionicons name="refresh-circle" size={18} color="#b42318" />
+          <Text style={styles.retryAllText}>
+            Some messages failed to send. Tap here to retry all.
+          </Text>
+        </Pressable>
+      ) : null}
 
       {error ? <ErrorBanner message={error} onRetry={loadHistory} /> : null}
 
@@ -543,7 +566,19 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   dotOnline: { backgroundColor: "#16a34a" },
   dotOffline: { backgroundColor: "#d97706" },
-  statusStripText: { fontSize: 12, color: "#526370", fontWeight: "600" },
+  statusStripText: { flex: 1, fontSize: 12, color: "#526370", fontWeight: "600" },
+  msgCount: { fontSize: 11, color: "#6d7d87", fontWeight: "600" },
+  retryAllBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    backgroundColor: "#fef3f2",
+    borderBottomWidth: 1,
+    borderBottomColor: "#fecdca",
+  },
+  retryAllText: { flex: 1, fontSize: 12, fontWeight: "600", color: "#b42318" },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   loadingText: { marginTop: 8, fontSize: 14, color: "#6d7d87" },
   list: { padding: 12, paddingBottom: 16 },
