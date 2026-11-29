@@ -17,6 +17,7 @@ export function AppProvider({ children }) {
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [lastOpenedChat, setLastOpenedChat] = useState(null);
   const [appState, setAppState] = useState(AppState.currentState);
+  const [notificationTapCount, setNotificationTapCount] = useState(0);
 
   const activeChatIdRef = useRef(null);
   const appStateRef = useRef(AppState.currentState);
@@ -59,6 +60,10 @@ export function AppProvider({ children }) {
     await saveLastOpenedChat(chat);
   }, []);
 
+  const recordNotificationTap = useCallback(() => {
+    setNotificationTapCount((c) => c + 1);
+  }, []);
+
   return (
     <AppContext.Provider
       value={{
@@ -71,6 +76,8 @@ export function AppProvider({ children }) {
         activeChatIdRef,
         appState,
         appStateRef,
+        notificationTapCount,
+        recordNotificationTap,
       }}
     >
       {children}
