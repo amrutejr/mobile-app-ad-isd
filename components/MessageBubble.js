@@ -1,6 +1,7 @@
 // components/MessageBubble.js — Incoming/outgoing bubble with media & lifecycle status
 import { View, Text, Image, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { COLORS } from "../utils/theme";
 
 function StatusBadge({ status, isMe }) {
   if (!isMe) return null;

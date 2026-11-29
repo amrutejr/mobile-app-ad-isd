@@ -1,6 +1,7 @@
 // components/ErrorBanner.js — Reusable error state banner with Retry and Demo Mode fallback
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { COLORS, RADII } from "../utils/theme";
 
 export default function ErrorBanner({ message, onRetry, onEnableDemo, showDemoAction = false }) {
   return (
