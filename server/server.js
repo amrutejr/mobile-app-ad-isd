@@ -24,7 +24,11 @@ app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 
 app.get("/", (_req, res) =>
-  res.json({ ok: true, endpoints: ["/chats", "/chats/:id", "ws://<host>:" + PORT + "/ws"] })
+  res.json({ ok: true, endpoints: ["/health", "/chats", "/chats/:id", "ws://<host>:" + PORT + "/ws"] })
+);
+
+app.get("/health", (_req, res) =>
+  res.json({ ok: true, uptimeSeconds: Math.floor(process.uptime()), clients: wss.clients.size })
 );
 
 app.get("/chats", (_req, res) => res.json(listChats()));
